@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { IDCard } from "@/components/id-card";
 import { localData } from "@/lib/local-data";
+import type { Member } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 
 export default function RegistrationPage() {
-  const [done, setDone] = useState(false);
+  const [member, setMember] = useState<Member | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -26,7 +28,7 @@ export default function RegistrationPage() {
           })
         : "";
 
-      localData.addMember({
+      const newMember = localData.addMember({
         fullName: String(form.get("fullName")),
         email: String(form.get("email")).trim().toLowerCase(),
         phone: String(form.get("phone")),
@@ -34,7 +36,7 @@ export default function RegistrationPage() {
         location: `${form.get("community")}, ${form.get("lga")}, ${form.get("state")}`,
         passportUrl,
       });
-      setDone(true);
+      setMember(newMember);
     } catch {
       setError("We could not complete your registration. Please try again.");
     } finally {
@@ -53,10 +55,13 @@ export default function RegistrationPage() {
             <h1 className="mt-5 inline-block bg-ink px-5 py-2 text-lg font-bold text-white md:text-2xl">MEMBERSHIP REGISTRATION FORM</h1>
           </header>
 
-          {done ? (
-            <div className="my-8 rounded-lg border border-emerald-200 bg-emerald-50 p-6 text-center text-emerald-900">
-              <p className="text-lg font-bold">Registration successful!</p>
-              <p className="mt-2">Your ID is being processed. Please check back in 24 hours.</p>
+          {member ? (
+            <div className="my-8 space-y-6">
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-6 text-center text-emerald-900">
+                <p className="text-lg font-bold">Registration successful!</p>
+                <p className="mt-2">Your membership ID card is ready. Download it below or retrieve it anytime from the header.</p>
+              </div>
+              <IDCard member={member} />
             </div>
           ) : (
             <form onSubmit={submit} className="mt-8">

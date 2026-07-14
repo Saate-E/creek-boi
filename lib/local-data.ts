@@ -16,10 +16,20 @@ const timestamp = () => ({ toDate: () => new Date() }) as Member["registrationDa
 export const localData = {
   members: () => read<Member>(USERS_KEY),
   findMemberByEmail: (email: string) => read<Member>(USERS_KEY).find((m) => m.email === email.trim().toLowerCase()),
-  addMember: (member: Omit<Member, "id" | "registrationDate" | "status" | "isApproved">) => {
+  addMember: (member: Omit<Member, "id" | "registrationDate" | "status" | "isApproved" | "memberNumber">) => {
     const members = read<Member>(USERS_KEY);
-    members.unshift({ ...member, id: id(), status: "pending", isApproved: false, registrationDate: timestamp() });
+    const memberId = id();
+    const newMember: Member = {
+      ...member,
+      id: memberId,
+      memberNumber: `CBM-${memberId.slice(0, 7).toUpperCase()}`,
+      status: "approved",
+      isApproved: true,
+      registrationDate: timestamp(),
+    };
+    members.unshift(newMember);
     write(USERS_KEY, members);
+    return newMember;
   },
   approveMember: (memberId: string) => write(USERS_KEY, read<Member>(USERS_KEY).map((m) => m.id === memberId ? { ...m, status: "approved", isApproved: true } : m)),
   gallery: () => read<GalleryItem>(GALLERY_KEY),
