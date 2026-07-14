@@ -1,0 +1,15 @@
+"use client";
+import { useEffect, useState } from "react";
+import { localData } from "@/lib/local-data";
+import type { Member } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+
+export default function Dashboard() {
+  const [members, setMembers] = useState<Member[]>([]);
+  const [caption, setCaption] = useState("");
+  const [image, setImage] = useState<File | null>(null);
+  const refresh = () => setMembers(localData.members());
+  useEffect(() => { refresh(); }, []);
+  const upload = async (event: React.FormEvent) => { event.preventDefault(); if (!image) return; const imageUrl = await new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = reject; reader.readAsDataURL(image); }); localData.addGallery(imageUrl, caption); setCaption(""); setImage(null); alert("Gallery image published in this browser."); };
+  return (<main className="mx-auto max-w-7xl px-5 py-10"><div><p className="text-sm font-bold uppercase tracking-widest text-creek">Admin dashboard</p><h1 className="font-display text-4xl">Movement management</h1><p className="mt-2 text-sm text-amber-700">Local development mode — data is only stored in this browser.</p></div><section className="mt-10 grid gap-8 lg:grid-cols-[1fr_340px]"><div className="overflow-x-auto rounded-2xl border bg-white"><table className="w-full text-left text-sm"><thead className="bg-slate-50 text-slate-500"><tr><th className="p-4">Member</th><th className="p-4">Location</th><th className="p-4">Registered</th><th className="p-4">Status</th><th className="p-4" /></tr></thead><tbody>{members.map((member) => (<tr key={member.id} className="border-t"><td className="p-4"><p className="font-semibold">{member.fullName}</p><p className="text-xs text-slate-500">{member.email}</p></td><td className="p-4">{member.location}</td><td className="p-4">{member.registrationDate?.toDate().toLocaleDateString() ?? "—"}</td><td className="p-4"><span className={member.isApproved ? "text-emerald-700" : "text-amber-700"}>{member.isApproved ? "Approved" : "Pending"}</span></td><td className="p-4">{!member.isApproved && <Button size="sm" onClick={() => { localData.approveMember(member.id); refresh(); }}>Approve</Button>}</td></tr>))}</tbody></table>{members.length === 0 && <p className="p-8 text-center text-slate-500">No registrations yet.</p>}</div><form onSubmit={upload} className="h-fit rounded-2xl bg-ink p-6 text-white"><h2 className="font-display text-2xl">Gallery manager</h2><p className="mt-1 text-sm text-slate-300">Share a new movement moment.</p><input required value={caption} onChange={(event) => setCaption(event.target.value)} placeholder="Photo caption" className="mt-5 w-full rounded-lg p-3 text-ink" /><input required type="file" accept="image/*" onChange={(event) => setImage(event.target.files?.[0] ?? null)} className="mt-3 block w-full text-sm" /><Button className="mt-5 w-full" type="submit">Upload photo</Button></form></section></main>);
+}

@@ -1,0 +1,7 @@
+"use client";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { localData } from "@/lib/local-data";
+import type { GalleryItem } from "@/lib/types";
+const fallback = ["photo-1488521787991-ed7bbaae773c", "photo-1516026672322-bc52d61a55d5", "photo-1509099836639-18ba1795216d", "photo-1469571486292-0ba58a3f068b", "photo-1542810634-71277d95dcbb", "photo-1559027615-cd4628902d4a"];
+export default function GalleryPage() { const [items, setItems] = useState<GalleryItem[]>([]); useEffect(() => setItems(localData.gallery()), []); const visible = items.length ? items : fallback.map((x, i) => ({ id: x, imageUrl: `https://images.unsplash.com/${x}?auto=format&fit=crop&w=900&q=80`, caption: ["Community outreach", "Together we serve", "A day of impact"][i % 3], createdAt: null })); return <main><section className="bg-ink px-6 py-20 text-center text-white"><p className="text-sm font-bold uppercase tracking-widest text-sun">Our story in pictures</p><h1 className="mt-3 font-display text-5xl">CBM Gallery</h1></section><section className="mx-auto max-w-6xl columns-1 gap-5 px-6 py-14 sm:columns-2 lg:columns-3">{visible.map((item) => <figure key={item.id} className="mb-5 break-inside-avoid overflow-hidden rounded-2xl bg-slate-100"><div className="relative h-64"><Image src={item.imageUrl} alt={item.caption} fill unoptimized={item.imageUrl.startsWith("data:")} className="object-cover"/></div><figcaption className="p-3 text-sm font-medium">{item.caption}</figcaption></figure>)}</section></main>; }
